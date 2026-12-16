@@ -48,7 +48,7 @@ contract TestDestroyVaults is StateDeployDiamond {
 
         vm.expectEmit(true, true, true, true);
         emit VaultDestroyed(vaultId, PRODUCER, 19500000000);
-        IERC20Petro.destroyVaults(ids(vaultId));
+        IVaultFactory.destroyVaults(ids(vaultId));
 
         assertEq(IERC20Petro.balanceOf(vaultAddress), 0);
         assertEq(IERC20Petro.totalSupply(), supplyBefore - 19500000000);
@@ -64,7 +64,7 @@ contract TestDestroyVaults is StateDeployDiamond {
         uint256 dupeB = mintTo(PRODUCER, 2000000000);
         uint256 supplyBefore = IERC20Petro.totalSupply();
 
-        IERC20Petro.destroyVaults(ids(dupeA, dupeB));
+        IVaultFactory.destroyVaults(ids(dupeA, dupeB));
 
         assertEq(
             IERC20Petro.totalSupply(),
@@ -86,7 +86,7 @@ contract TestDestroyVaults is StateDeployDiamond {
         uint256 middle = mintTo(PRODUCER, 200000000);
         uint256 last = mintTo(PRODUCER, 300000000);
 
-        IERC20Petro.destroyVaults(ids(middle));
+        IVaultFactory.destroyVaults(ids(middle));
 
         uint256[] memory open = IVaultFactory.getHolderVaults(PRODUCER);
         assertEq(open.length, 2);
@@ -101,7 +101,7 @@ contract TestDestroyVaults is StateDeployDiamond {
         uint256 vaultId = mintTo(PRODUCER, 19500000000);
         address destroyedLocation = IVaultFactory.getVaultLocationById(vaultId);
 
-        IERC20Petro.destroyVaults(ids(vaultId));
+        IVaultFactory.destroyVaults(ids(vaultId));
         assertEq(IVaultFactory.vaultCount(), vaultId);
 
         uint256 nextId = mintTo(OTHER_PRODUCER, 10500000000);
@@ -116,7 +116,7 @@ contract TestDestroyVaults is StateDeployDiamond {
     // than failing deep inside the timelock's transfer.
     function testReleaseRejectsDestroyedVault() public {
         uint256 vaultId = mintTo(PRODUCER, 19500000000);
-        IERC20Petro.destroyVaults(ids(vaultId));
+        IVaultFactory.destroyVaults(ids(vaultId));
 
         vm.warp(block.timestamp + IERC20Petro.getProducerHoldPeriod() + 1);
         vm.prank(PRODUCER);
@@ -139,7 +139,7 @@ contract TestDestroyVaults is StateDeployDiamond {
         vm.expectRevert(
             "VaultFactory: vault receipts are not wholly held by the beneficiary"
         );
-        IERC20Petro.destroyVaults(ids(vaultId));
+        IVaultFactory.destroyVaults(ids(vaultId));
 
         // Nothing was burned and the vault is still open.
         assertEq(IVaultFactory.getVaultBalanceById(vaultId), 19500000000);
@@ -152,7 +152,7 @@ contract TestDestroyVaults is StateDeployDiamond {
         uint256 supplyBefore = IERC20Petro.totalSupply();
 
         vm.expectRevert("VaultFactory: vault does not exist");
-        IERC20Petro.destroyVaults(ids(good, 9999));
+        IVaultFactory.destroyVaults(ids(good, 9999));
 
         assertEq(IERC20Petro.totalSupply(), supplyBefore);
         assertEq(IVaultFactory.getVaultBalanceById(good), 19500000000);
@@ -161,15 +161,15 @@ contract TestDestroyVaults is StateDeployDiamond {
 
     function testRevertsOnAlreadyDestroyedVault() public {
         uint256 vaultId = mintTo(PRODUCER, 19500000000);
-        IERC20Petro.destroyVaults(ids(vaultId));
+        IVaultFactory.destroyVaults(ids(vaultId));
 
         vm.expectRevert("VaultFactory: vault already destroyed");
-        IERC20Petro.destroyVaults(ids(vaultId));
+        IVaultFactory.destroyVaults(ids(vaultId));
     }
 
     function testRevertsOnUnknownVault() public {
         vm.expectRevert("VaultFactory: vault does not exist");
-        IERC20Petro.destroyVaults(ids(1));
+        IVaultFactory.destroyVaults(ids(1));
     }
 
     function testOnlyOwnerCanDestroy() public {
@@ -177,7 +177,7 @@ contract TestDestroyVaults is StateDeployDiamond {
 
         vm.prank(NOT_OWNER);
         vm.expectRevert();
-        IERC20Petro.destroyVaults(ids(vaultId));
+        IVaultFactory.destroyVaults(ids(vaultId));
     }
 
     function testCannotDestroyWhilePaused() public {
@@ -185,6 +185,6 @@ contract TestDestroyVaults is StateDeployDiamond {
         IERC20Petro.pause();
 
         vm.expectRevert();
-        IERC20Petro.destroyVaults(ids(vaultId));
+        IVaultFactory.destroyVaults(ids(vaultId));
     }
 }
