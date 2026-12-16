@@ -1,5 +1,9 @@
 # Diamond Proxy Contract for PetroCoin
 
+## Legal Notice
+
+**THESE TOKENS HAVE NOT BEEN REGISTERED UNDER THE SECURITIES ACT OF 1933 OR ANY STATE SECURITIES LAWS. THEY MAY NOT BE OFFERED, SOLD, PLEDGED OR OTHERWISE TRANSFERRED EXCEPT IN COMPLIANCE WITH THE AGREEMENT UNDER WHICH THEY WERE ISSUED, THE COMPANY'S TRANSFER PROCEDURES, AND APPLICABLE SECURITIES LAWS. THEY ARE NOT TRANSFERABLE BEFORE ONE YEAR AFTER ISSUANCE.**
+
 ## Description
 
 This upgradeable contract is developed by Yan Digilov and is used to create a proxy contract for the PetroCoin project. The contract is based on the Diamond Standard and is used to upgrade the PetroCoin contract without losing the state of the contract.
